@@ -1,0 +1,11 @@
+.env
+db.sqlite3
+*.sqlite3
+media/
+static/
+venv/
+__pycache__/
+.django_cache/
+*.pyc
+.vapid_keys.json
+logs/
