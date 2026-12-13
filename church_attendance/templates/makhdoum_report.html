@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>بوابة استعلام المخدومين الكنسية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap');
+        body { font-family: 'Cairo', sans-serif; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <div class="w-full max-w-4xl bg-white rounded-2xl shadow-2xl overflow-hidden">
+        <div class="bg-indigo-900 p-6 text-white text-center relative">
+            <div class="absolute top-4 right-4 text-indigo-300 opacity-20"><i class="fas fa-church text-6xl"></i></div>
+            <h1 class="text-2xl font-bold mb-2"><i class="fas fa-cross ml-2 text-yellow-400"></i>كنيسه الشهيد العظيم مارجرجس</h1>
+            <p class="text-indigo-200 text-sm">كنيسه الشهيد العظيم مارجرجس بني بخيت</p>
+        </div>
+
+        <div class="p-6 bg-indigo-50 border-b border-indigo-100">
+            <form method="post" action="" class="flex flex-col sm:flex-row gap-3 items-center justify-center">
+                {% csrf_token %}
+                <div class="relative w-full sm:w-56">
+                    <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-indigo-400"><i class="fas fa-id-card"></i></span>
+                    <input type="text" name="code" value="{{ code|default:'' }}" placeholder="كود المخدوم (مثال: S102)" autocomplete="off" class="w-full pr-10 pl-4 py-2 rounded-lg border-2 border-indigo-200 focus:outline-none focus:border-indigo-600 text-center font-bold uppercase tracking-wider text-indigo-900">
+                </div>
+                <div class="relative w-full sm:w-44">
+                    <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-indigo-400"><i class="fas fa-lock"></i></span>
+                    <input type="password" name="pin" inputmode="numeric" placeholder="الرقم السري" autocomplete="off" class="w-full pr-10 pl-4 py-2 rounded-lg border-2 border-indigo-200 focus:outline-none focus:border-indigo-600 text-center font-bold text-indigo-900">
+                </div>
+                <button type="submit" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-md">
+                    <i class="fas fa-search"></i> استعلام
+                </button>
+            </form>
+            {% if error_message %}
+            <p class="text-red-600 text-center mt-3 font-semibold"><i class="fas fa-exclamation-triangle ml-1"></i> {{ error_message }}</p>
+            {% elif hint %}
+            <p class="text-indigo-700 text-center mt-3 text-sm">{{ hint }}</p>
+            {% endif %}
+        </div>
+
+        {% if makhdoum %}
+        <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+
+            <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm flex flex-col items-center justify-center text-center">
+                <div class="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 text-3xl mb-3 shadow-inner">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <h2 class="text-xl font-bold text-gray-800 mb-1">{{ makhdoum.name }}</h2>
+                <span class="bg-indigo-100 text-indigo-800 text-xs font-semibold px-3 py-1 rounded-full mb-4">{{ makhdoum.stage.name }}</span>
+
+                <div class="relative flex items-center justify-center mb-2">
+                    <svg class="w-28 h-28 transform -rotate-90">
+                        <circle cx="56" cy="56" r="48" stroke="#e2e8f0" stroke-width="8" fill="transparent"/>
+                        <circle cx="56" cy="56" r="48"
+                                stroke="{% if attendance_percentage >= 85 %}#10B981{% elif attendance_percentage >= 65 %}#F59E0B{% else %}#EF4444{% endif %}"
+                                stroke-width="8" fill="transparent"
+                                stroke-dasharray="301.6"
+                                style="stroke-dashoffset: calc(301.6 - (301.6 * {{ attendance_percentage|default:0 }}) / 100);"/>
+                    </svg>
+                    <div class="absolute text-center">
+                        <span class="text-2xl font-bold block text-gray-800">{{ attendance_percentage|default:0 }}%</span>
+                        <span class="text-[10px] text-gray-500 font-medium">نسبة الحضور</span>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500">حضر {{ present_days }} من {{ total_days }} يوم (غياب {{ absent_days }})</p>
+                <p class="text-xs text-gray-500 mt-2">كود المخدوم: <span class="font-bold text-indigo-600">{{ makhdoum.code }}</span></p>
+            </div>
+
+            <div class="md:col-span-2 space-y-6">
+                <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                    <h3 class="font-bold text-gray-700 mb-3 flex items-center gap-2"><i class="fas fa-cubes text-indigo-500"></i> الأنشطة المشترك بها :</h3>
+                    <div class="flex flex-wrap gap-2">
+                        {% for activity in makhdoum.activities.all %}
+                        <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-lg text-sm font-medium"><i class="fas fa-star ml-1"></i> {{ activity.name }}</span>
+                        {% empty %}
+                        <span class="text-gray-400 text-sm italic">غير مشترك بأي أنشطة.</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                    <h3 class="font-bold text-gray-700 mb-3 flex items-center gap-2"><i class="fas fa-calendar-check text-indigo-500"></i> آخر أيام الحضور (مدارس الأحد):</h3>
+                    <div class="flex flex-wrap gap-2">
+                        {% for r in recent_records %}
+                        <span class="px-3 py-1 rounded-lg text-xs font-semibold border {% if r.status == 'حضور' %}bg-emerald-50 text-emerald-700 border-emerald-200{% else %}bg-red-50 text-red-700 border-red-200{% endif %}">{{ r.date|date:"Y-m-d" }} · {{ r.status }}</span>
+                        {% empty %}
+                        <span class="text-gray-400 text-sm italic">لا توجد سجلات حضور بعد.</span>
+                        {% endfor %}
+                    </div>
+                    {% if activity_records %}
+                    <h4 class="font-bold text-gray-600 text-sm mt-4 mb-2">حضور الأنشطة:</h4>
+                    <div class="flex flex-wrap gap-2">
+                        {% for r in activity_records %}
+                        <span class="px-3 py-1 rounded-lg text-xs font-semibold border {% if r.status == 'حضور' %}bg-emerald-50 text-emerald-700 border-emerald-200{% else %}bg-red-50 text-red-700 border-red-200{% endif %}">{{ r.activity.name }} · {{ r.date|date:"Y-m-d" }} · {{ r.status }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                    <h3 class="font-bold text-gray-700 mb-3 flex items-center gap-2"><i class="fas fa-file-invoice text-indigo-500"></i> درجات التقييمات والمسابقات الكنسية:</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right bg-white rounded-lg overflow-hidden shadow-sm">
+                            <thead class="bg-indigo-600 text-white text-sm">
+                                <tr>
+                                    <th class="p-2">اسم الامتحان</th>
+                                    <th class="p-2 text-center">الدرجة الحاصل عليها</th>
+                                    <th class="p-2 text-center">الدرجة النهائية</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm divide-y divide-gray-100">
+                                {% for res in exam_results %}
+                                <tr class="hover:bg-indigo-50 transition-colors">
+                                    <td class="p-2 font-semibold text-gray-700">{{ res.exam.title }}{% if res.passed %} <span class="mr-1 bg-emerald-100 text-emerald-700 text-[11px] font-bold px-2 py-0.5 rounded-full">صاعد ✅</span>{% endif %}</td>
+                                    <td class="p-2 text-center font-bold {% if res.is_low %}text-red-600{% else %}text-emerald-600{% endif %}">{{ res.score|floatformat:"-2u" }}</td>
+                                    <td class="p-2 text-center text-gray-500">{{ res.exam.max_score|floatformat:"-2u" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="3" class="p-3 text-center text-gray-400 italic">لا توجد اختبارات مرصودة له حتى الآن.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% elif code %}
+        <div class="p-12 text-center text-gray-400">
+            <i class="fas fa-search text-5xl mb-3 block text-gray-300"></i>
+            تأكد من الكود والرقم السري وحاول مرة أخرى.
+        </div>
+        {% else %}
+        <div class="p-12 text-center text-gray-400">
+            <i class="fas fa-church text-5xl mb-3 block text-gray-300"></i>
+            مرحباً بك، اكتب كود المخدوم (والرقم السري) للاستعلام عن سجلاته الكنسية.
+        </div>
+        {% endif %}
+
+        <div class="bg-gray-100 p-4 text-center text-xs text-gray-500 border-t border-gray-200">
+            كنيسه الشهيد العظيم مارجرجس بني بخيت
+        </div>
+    </div>
+</body>
+</html>
